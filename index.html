@@ -3113,6 +3113,9 @@
         badge.textContent = modeLabel;
         badge.className = 'hud-pill mode-badge' + (mode === 'custom' ? ' practice' : (mode === 'tricky' ? ' tricky' : ''));
 
+        // Live stars would reveal whether an answer was right
+        document.getElementById('hudStars').style.visibility = isMTC ? 'hidden' : 'visible';
+
         showView('viewGame');
         renderCurrentQuestion();
       }
@@ -3163,7 +3166,7 @@
         card.className = 'question-card';
 
         const comboEl = document.getElementById('comboBadge');
-        if (gameState.combo >= 3) {
+        if (gameState.combo >= 3 && gameState.mode !== 'mtc') {
           comboEl.textContent = `${gameState.combo}x Streak! 🔥`;
           comboEl.classList.add('visible');
         } else {
@@ -3307,7 +3310,6 @@
         const fb = document.getElementById('feedbackLine');
 
         if (isRight) {
-          gameState.locked = true;
           gameState.combo += 1;
           gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
           const bonus = gameState.combo >= 5 ? 2 : 1;
@@ -3317,7 +3319,20 @@
           if (gameState.combo >= 10 && !stats.badges.combo_10) {
             stats.badges.combo_10 = Date.now();
           }
+        } else {
+          gameState.combo = 0;
+        }
 
+        // Like the official test: no sound, colour or message, and the same pause either way
+        if (gameState.mode === 'mtc') {
+          gameState.locked = true;
+          saveStats();
+          scheduleNextQuestion(750);
+          return;
+        }
+
+        if (isRight) {
+          gameState.locked = true;
           playCorrectSound(gameState.combo);
           ansBox.textContent = String(q.answer);
           ansBox.className = 'answer-box correct';
@@ -3329,7 +3344,6 @@
           saveStats();
           scheduleNextQuestion(Math.max(550, gameState.pauseMs > 0 ? gameState.pauseMs : 550));
         } else {
-          gameState.combo = 0;
           playWrongSound();
           card.classList.add('wrong-flash');
           saveStats();
