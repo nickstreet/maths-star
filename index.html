@@ -3197,7 +3197,9 @@
             else if (pct < 50) barTimer.className = 'bar-fill-timer warn';
             if (elapsed >= limitMs) {
               clearTimers();
-              handleQuestionOutcome(false, true);
+              const q = gameState.questions[gameState.index];
+              const typedCorrect = gameState.input.length > 0 && parseInt(gameState.input, 10) === q.answer;
+              handleQuestionOutcome(typedCorrect, !typedCorrect);
             }
           }, 60);
         } else {
